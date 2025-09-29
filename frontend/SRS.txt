@@ -1,0 +1,310 @@
+System Requirements Specification: Terminal RHCSA Simulator (Revised)
+Document Version: 2.3
+Date: September 22, 2025
+
+## 1. General Overview & Purpose
+1.1. Document Purpose
+This document provides a detailed explanation of the functionality, user experience, and technical architecture of the "Terminal RHCSA Simulator" web application. Its purpose is to serve as a comprehensive development guide, focusing on user workflows, internal system logic, and key technical specifications.
+
+1.2. Product Vision
+The application provides a web-based simulation environment for aspiring system administrators to practice and test their Linux command-line skills according to the standards of the RHCSA exam. The platform is designed to be engaging, intuitive, and modern to enhance the learning experience. It aims to offer a realistic yet controlled environment for practicing core RHCSA objectives, including multi-server interactions, user management, and file editing.
+
+1.3. Technical Stack
+The application will be built using the MEVN stack:
+
+MongoDB: A NoSQL database used for flexible and scalable storage of scenario data, step configurations (including multi-input sequences and file content), and administrative credentials.
+
+Express.js: A robust backend web application framework for Node.js, responsible for building the RESTful API that handles command validation, scenario retrieval, user authentication for admin, and statistical data processing.
+
+Vue.js: A progressive JavaScript framework forming the interactive and dynamic user interface. It manages the simulator's state, renders multiple terminal views, handles user input, and provides the light/dark mode functionality.
+
+Node.js: A JavaScript runtime environment executing the server-side logic, facilitating a non-blocking, event-driven architecture suitable for handling concurrent user requests.
+
+## 2. User Roles
+The system has two primary roles, each with distinct access levels and functionalities:
+
+Administrator:
+
+Description: The content manager and primary maintainer of the simulation materials.
+
+Responsibilities: Has full authenticated access to a dedicated administration panel. Responsible for creating, editing, and deleting all practice scenarios and their detailed steps. Can configure complex interactions like multi-input sequences and file editor simulations. Also responsible for monitoring basic usage statistics.
+
+Guest (Public User):
+
+Description: Any individual accessing the web application for learning or testing purposes.
+
+Responsibilities: Can access all available scenarios without the need for registration or login. Can switch between Learning Mode and Test Mode. Interacts directly with the terminal simulator(s) and receives immediate feedback. Their progress is not persistently stored.
+
+## 3. Workflow & Detailed Feature Description
+This section outlines how users interact with the system from initial access to scenario completion, along with detailed explanations of core features and administrative capabilities.
+
+3.1. General User Interface & Experience
+As an educational platform, the user interface (UI) must be clean, modern, and highly engaging to facilitate an optimal learning environment.
+
+Attractive Design: The UI will adopt a "hacker" or "developer" aesthetic with a dark theme as the default. This will involve the use of monospaced fonts, clear iconography, and a high-contrast color scheme (e.g., vibrant green text on a dark background) to improve readability and reduce eye strain during extended use. Elements like buttons, cards, and input fields will have a sleek, minimalist design.
+
+Light/Dark Mode: A prominent toggle switch (e.g., a sun/moon icon) will be available in a persistent header or sidebar on all pages. This allows users to instantly switch between a light theme and a dark theme to suit their preference or ambient lighting conditions. The chosen theme will be persisted across sessions using local storage, providing a consistent experience.
+
+3.2. Guest User Workflow
+The public user experience is designed to be direct, intuitive, and require no prior setup.
+
+Homepage: Upon first visiting the website, the Guest will be greeted with a welcoming homepage. This page will display the application's title, a brief overview description, and two prominent choices presented as interactive cards or buttons: "Learning Mode" and "Test Mode".
+
+Scenario Selection:
+
+After the Guest selects either "Learning Mode" or "Test Mode", they will be directed to a dedicated page listing all available scenarios relevant to the chosen mode.
+
+Each scenario will be presented as an aesthetically pleasing card. These cards will contain essential information such as the Material Name (e.g., "Basic File Management", "User Administration"), a Short Description of the scenario's objective, and the total number of steps involved.
+
+Entering the Simulator: By clicking on a specific scenario card, the Guest will transition into the main interactive simulator interface, which is the core of the learning experience.
+
+Practice Process:
+
+The Guest will be guided through the scenario by following clear, step-by-step instructions displayed on the screen.
+
+For each active step, the Guest types the appropriate command or input into the designated terminal input field and presses Enter.
+
+The system immediately processes and validates the input.
+
+If the input is correct, the simulated output is displayed in the terminal history, and the system automatically advances to the next step.
+
+If the input is incorrect, an appropriate error message or hint will appear in the terminal history.
+
+Scenario Completion:
+
+Learning Mode: Once all steps in a learning scenario are successfully completed, a celebratory message (e.g., "Congratulations! You have completed this material!") will be displayed.
+
+Test Mode: Upon completing all steps in a test scenario, the Guest will be automatically directed to a dedicated Evaluation Results page.
+
+3.3. Simulator Interface Description
+The simulator interface is the heart of the application, providing an immersive and interactive terminal experience. It consists of several key visual and functional components:
+
+Instruction Panel: Positioned prominently (e.g., at the top of the terminal area), this panel displays the current textual instruction for the step being worked on (Example: "Create a directory named projects in your current working directory.").
+
+Terminal History Display: This is the main display area, resembling a real terminal. It shows a chronological log of all commands previously typed by the user and the corresponding simulated outputs from the system. This area is read-only and automatically scrolls to show the latest output.
+
+Active Terminal Input: Located at the bottom of the terminal display, this is an interactive input field. It clearly displays the current terminal prompt (e.g., [student@workstation ~]$) and allows the user to type their commands.
+
+Status Panel: A discreet information bar (e.g., at the bottom of the screen) that provides quick feedback on progress. It will show details such as "Step 2 of 10". In Test Mode, this panel will additionally display the remaining time (if a timer is set) and the current score.
+
+3.4. Handling Multi-Environment Scenarios
+The simulator is capable of adapting its interface to support various training environments, specified by the Administrator.
+
+3.4.1. Multi-SSH Terminal Scenarios (Multiple Servers)
+For scenarios that explicitly require interaction between distinct servers (e.g., SSH, SCP), the interface will present multiple, independent terminal windows.
+
+Display: The system will display two or more interactive terminal windows concurrently (e.g., arranged side-by-side or accessible via tabs). Each terminal will be clearly labeled with its assigned hostname (e.g., workstation, servera, serverb).
+
+Interaction:
+
+The Instruction Panel will explicitly state which specific terminal the command for the current step should be executed in (Example: "On the servera terminal, create a new SSH key for production1 user.").
+
+Only one terminal window will be "active" (i.e., accept user input) at any given moment, guiding the user's focus.
+
+The terminal prompt ([user@host directory]$) in each window will dynamically update based on the simulated actions. For instance, after successfully executing ssh student@servera in the workstation terminal, the input focus will automatically shift to the servera terminal, and its prompt will change to reflect the new user and host (e.g., [student@servera ~]$).
+
+3.4.2. System Console Scenarios
+For tasks that typically involve direct interaction with the system console rather than an SSH terminal (e.g., initial network configuration, hostname assignment before network services are fully up), the interface will adapt.
+
+Display: A single, full-screen console-like interface will be displayed. It will differ from the SSH terminal visually, potentially having a simpler, non-user-specific prompt (e.g., Command:, or just >).
+
+Interaction: Commands run here are validated against predefined expectations, similar to the terminal, but without the explicit [user@host ~]$ prompt structure. The content and expected inputs will be defined by the Administrator for each step within this environment.
+
+3.5. Test Mode & Evaluation Logic
+Test Mode implements specific rules for scoring and evaluating user performance.
+
+Scoring System: Each step in a test scenario is individually graded as either correct or incorrect. If a user enters an incorrect command on their first attempt for a given step, that step is marked as failed for scoring purposes, resulting in 0 points for that step. The user must still eventually enter the correct command to advance to the next step.
+
+Passing Criteria: A user is considered to have "Passed" a test scenario if:
+
+They successfully complete all steps in the scenario.
+
+Their final score, calculated as the percentage of steps successfully completed on the first attempt, is 80% or higher.
+
+Evaluation Results Page: Upon scenario completion, a dedicated page will display a clear and concise summary of the user's performance:
+
+Status: Clearly indicates "PASS" or "FAIL".
+
+Final Score: Shows the number of correctly executed steps on the first attempt out of the total, along with the percentage (e.g., "12 out of 15 steps correct (80%)").
+
+Completion Time: Displays the total time taken to complete the scenario (for informational purposes only; it does not directly affect the pass/fail status).
+
+3.6. Administrator Workflow
+The Administrator's interface provides comprehensive tools for content management.
+
+Login: The Admin accesses a dedicated login page (e.g., /login) to securely enter the administration panel.
+
+Dashboard: After successful login, the Admin is presented with a dashboard. This dashboard will include:
+
+A list of all existing scenarios, each accompanied by prominent buttons to Edit its details or Delete it entirely.
+
+A clear "Create New Scenario" button to initiate the creation of new practice material.
+
+A simple statistics panel displaying insights such as the most frequently attempted scenarios and scenarios/steps with the highest error rates.
+
+Creating/Editing Scenarios: The Admin uses the "Step Builder," a powerful and dynamic interface, to define the intricacies of each scenario. This interface allows the Admin to:
+
+Add or delete steps within a scenario.
+
+For each individual step, fill in all required fields, including instruction text, expected commands, correct outputs, hints for incorrect inputs, and specify the target terminal (if applicable).
+
+## 3.7. Detailed Workflow for Adding Material (Administrator)
+This section details how an Administrator creates and configures new practice material, now supporting complex interactions like multi-input commands, file editing, and distinct console environments.
+
+3.7.1. Accessing the Material Creation Form
+Navigation: From the admin dashboard, the Administrator clicks the "Create New Scenario" button.
+
+General Scenario Form: This action opens a form for the scenario's general details. This form collects high-level information that defines the context for the entire scenario:
+
+Scenario Name: A text field for the unique title of the scenario (e.g., "Basic File Management", "User and Group Administration", "Network Configuration from Console").
+
+Short Description: A text field for a brief description that will appear on the scenario selection card for the Guest (e.g., "Learn to manage basic files in Linux", "Configure hostname and IP address from system console").
+
+Select Mode: A dropdown or radio button selection to specify if this scenario is for "Learning Mode" or "Test Mode". This choice impacts whether CLI hints are shown and if penalty scoring is applied.
+
+Scenario Environment Type: (CRITICAL NEW FIELD) A radio button group or dropdown to define the fundamental operating environment for this entire scenario:
+
+Standard SSH Terminal (Single Server): (Default) Simulates a single, persistent SSH connection to one server. All steps happen within this single terminal view.
+
+Multi-SSH Terminal (Multiple Servers): Simulates SSH connections to multiple distinct servers. This enables scenarios involving ssh between different hosts.
+
+System Console: Simulates direct interaction with the system's local console (e.g., for initial setup tasks where SSH might not yet be available). This environment will present a different, less command-prompt-centric UI.
+
+Multi-Terminal Configuration (Conditional):
+
+This section only appears if "Multi-SSH Terminal (Multiple Servers)" is selected for "Scenario Environment Type".
+
+Number of Terminals: A dropdown (e.g., 2, 3, 4) to specify how many separate simulated terminals are needed.
+
+Terminal Names: A series of text fields allowing the Admin to assign custom names to each terminal (e.g., workstation, servera, serverb). These names will be used for labeling the terminal windows and for the "Target Terminal" selection in each step.
+
+Timer (for Test Mode Only): A numerical input field.
+
+Only appears if "Test Mode" is selected.
+
+The Admin can enter a duration in minutes or seconds. If left blank, no timer will be applied to this test scenario.
+
+3.7.2. Building the Steps (Step Builder)
+After defining the general scenario information, the most powerful and flexible part is the "Step Builder." This dynamic area allows the Administrator to define individual steps, accommodating simple commands, multi-input sequences, and interactive file editing.
+
+"Add New Step" Button: A prominent button allows the Admin to add a new configuration block for a single step. Each click generates a new, empty step configuration block.
+
+Configuration for Each Step: For every step block added, the Admin needs to fill in the following details, with options dynamically changing based on "Interaction Type":
+
+Step Number: Automatically assigned and updated as steps are reordered. This indicates the sequential order of execution.
+
+Target Terminal (Conditional):
+
+Only appears if the "Scenario Environment Type" is "Standard SSH Terminal (Single Server)" or "Multi-SSH Terminal (Multiple Servers)".
+
+A dropdown will list the available terminal names (e.g., workstation, servera). The Admin selects which simulated terminal this specific step's command should be executed in by the Guest.
+
+If "System Console" is the scenario type, this option is hidden, as there's only one "console" interface.
+
+Interaction Type: (CRITICAL NEW FIELD) A radio button group or dropdown to define the expected user interaction for this specific step:
+
+Standard CLI Command: The user types a single command and presses Enter.
+
+Multi-Input CLI Sequence: For commands requiring multiple sequential inputs (e.g., su followed by a password, ftp commands).
+
+File Editor (Vim Simulation): For tasks requiring interactive file editing (e.g., vim /etc/hosts).
+
+If "Standard CLI Command" is selected:
+
+Instruction Text: A text area for the explicit instruction to the user (e.g., "Create an empty file named laporan.txt in your current directory.").
+
+Expected CLI Command: A text field for the exact, correct command the user is expected to enter for validation (e.g., touch laporan.txt). This must be entered precisely.
+
+CLI to Show (Learning Mode Only): A text field.
+
+Only appears if "Learning Mode" was selected for the scenario.
+
+The Admin enters the command that will be displayed directly as a hint to the Guest (e.g., touch laporan.txt). If left blank, the Guest will only see the instruction text without a direct CLI hint.
+
+Correct CLI Response: A multiline text area for the simulated terminal output that will appear before the next prompt is shown, assuming the command was executed correctly.
+
+Next Prompt Configuration: A set of dedicated fields to explicitly define the state of the terminal prompt for the next step. This ensures accurate user, host, and directory representation:
+
+User: Text field for the username part (e.g., student, root).
+
+Host: Text field for the hostname part (e.g., workstation, servera).
+
+Directory: Text field for the current directory part (e.g., ~, /etc, /var/log).
+
+Prompt Symbol: Text field for the final symbol (e.g., $, # for root).
+
+The system will dynamically combine these fields to generate the next prompt string (e.g., [root@servera /etc]#).
+
+Wrong CLI Response / Hint: A multiline text area for the message displayed if the command is incorrect.
+
+If "Multi-Input CLI Sequence" is selected:
+
+Instruction Text: A text area for the overall instruction for this multi-input sequence (e.g., "Switch to the root user using su - and provide the password 'redhat'.").
+
+Sequence of Expected Inputs (New): A dynamic list interface where the Admin defines each expected input line-by-line:
+
+Expected Input 1 (e.g., su -)
+
+Simulated Response 1 (e.g., Password: )
+
+Expected Input 2 (e.g., redhat - this input will not be echoed by the frontend)
+
+Simulated Response 2 (e.g., Authentication successful.)
+
+...and so on for additional inputs and responses within the sequence.
+
+Next Prompt Configuration: Fields for User, Host, Directory, Prompt Symbol for the final state after the entire sequence is completed successfully.
+
+Wrong Sequence Hint (New): A general hint for any incorrect input within the sequence. (Detailed error highlighting for individual incorrect inputs within a sequence is a potential future enhancement for the simulator's validation logic).
+
+If "File Editor (Vim Simulation)" is selected:
+
+Instruction Text: A text area (e.g., "Edit /etc/hosts to add an entry for node1.example.com with IP 192.168.1.100. Save and exit.").
+
+File Path to Edit: A text field for the path to the simulated file (e.g., /etc/hosts).
+
+Initial File Content: A multiline text area for the content of the file as it exists before the user's edits begin.
+
+Expected Final File Content: A multiline text area for the exact content the file should have after the user's edits are correctly applied. This will be the basis for validation.
+
+Correct Editor Exit Response: A success message displayed in the terminal upon the user correctly saving and exiting the editor (e.g., "/etc/hosts" 4L, 120C written).
+
+Next Prompt Configuration: Fields for User, Host, Directory, Prompt Symbol for the state of the terminal prompt after the user exits the editor.
+
+Wrong Content Hint: A hint displayed in the terminal if the final file content does not match the expected content (e.g., "The file content is incorrect. Double-check your changes within the editor.").
+
+Vim Interaction (Frontend Logic - Clarification): The frontend will simulate a basic Vim-like interface. This includes displaying the initial file content, allowing text input in insert mode (upon 'i' or 'a'), simple esc to command mode, and recognizing :wq to save and exit, or :q! to quit without saving. The actual editing will occur within a dedicated text area/editor component in the UI, and only the final content upon :wq will be sent to the backend for validation against Expected Final File Content.
+
+Reordering Steps: Each step block will include intuitive controls (e.g., drag-and-drop handles, "Move Up" / "Move Down" buttons) to easily change the sequential order of steps. The "Step Number" will automatically update to reflect the new order.
+
+Deleting Steps: Each step block will have a clear "Delete" button to remove an unwanted step from the scenario.
+
+3.7.3. Saving the Material
+Save Button: Once the Administrator is fully satisfied with all the scenario details and the meticulously defined steps, they will click a prominent "Save Scenario" or "Create Scenario" button, typically located at the bottom of the form.
+
+Form Validation: The backend system will perform essential validation on the submitted data (e.g., ensuring all mandatory fields are filled, correct data types).
+
+Database Storage: If all validation checks pass, the complete scenario data, including all its detailed steps and configurations, will be securely stored within the scenarios collection in MongoDB.
+
+Confirmation: The Admin will receive a clear confirmation message indicating that the material has been successfully added/updated and will then be redirected back to the main admin dashboard.
+
+## 4. System Constraints
+This section outlines the limitations inherent in the design and implementation of the Terminal RHCSA Simulator.
+
+Static Simulation:
+
+The system operates as a simulator, not a live virtual machine. All command outputs, file contents, and system states (e.g., current user, hostname, directory) are predefined by the Administrator for each step.
+
+The simulator cannot execute arbitrary or unexpected commands, nor can it dynamically react to inputs beyond what has been explicitly configured in the scenario steps. Any command or input not matching the expectedCli or Sequence of Expected Inputs for the current step will be treated as incorrect.
+
+Limited Interactive Editor Functionality:
+
+The "Vim Simulation" feature provides a basic interactive text editor experience. Its primary function is to allow users to modify text and then validate the final content of the file.
+
+Advanced interactive editor commands (e.g., complex search and replace patterns, graphical mode features, multiple buffers, splits) are not supported. The focus is on verifying content changes, not on emulating a full-featured Vim environment.
+
+Console Interaction Limitations:
+
+The "System Console" mode simulates a direct console environment. While it can handle specific commands and inputs, it does not emulate a full BIOS, boot menu, or complex graphical console interactions.
+
+The level of interactivity within the console mode is limited to what the Administrator has explicitly configured for each step, including custom prompts or absence thereof.

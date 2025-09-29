@@ -1,0 +1,52 @@
+{
+  "name": "terminal-rhcsa-simulator-backend",
+  "version": "1.0.0",
+  "description": "Backend API for Terminal RHCSA Simulator",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "nodemon src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test": "jest",
+    "seed:chapter3": "ts-node seeders/chapter3-scenario-seeder.ts",
+    "seed:manage-files-test": "ts-node seeders/manage-files-test-seeder.ts",
+    "seed:manage-files-learning": "ts-node seeders/manage-files-learning-seeder.ts",
+    "create:admin": "ts-node seeders/create-admin-user.ts"
+  },
+  "keywords": [
+    "rhcsa",
+    "simulator",
+    "terminal",
+    "api"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-rate-limit": "^7.1.5",
+    "express-validator": "^7.0.1",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.0.3",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/jest": "^29.5.8",
+    "@types/jsonwebtoken": "^9.0.5",
+    "@types/node": "^20.10.0",
+    "@types/supertest": "^6.0.3",
+    "@types/uuid": "^9.0.7",
+    "jest": "^29.7.0",
+    "nodemon": "^3.0.2",
+    "supertest": "^7.1.4",
+    "ts-jest": "^29.4.4",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  }
+}
